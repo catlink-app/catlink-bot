@@ -6,10 +6,10 @@ from flask import Flask, request, jsonify
 
 app = Flask(__name__)
 
-TOKEN = os.environ.get("1780247443:FbChjJFARkotnBvXx_zncioQGcOoJMXim5c", "")
+TOKEN = os.environ.get("CATLINK_API_TOKEN", "")
 SECRET = os.environ.get("WEBHOOK_SECRET", "")
 
-BASE_URL = f"https://api.telegram.org/bot1780247443:FbChjJFARkotnBvXx_zncioQGcOoJMXim5c"
+BASE_URL = f"https://api.telegram.org/bot{TOKEN}"
 
 CHANNEL_URL = "https://cr0.ir/Linkdonicat"
 OWNER_URL = "https://cr0.ir/Cover"
