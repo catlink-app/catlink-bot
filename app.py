@@ -6,7 +6,7 @@ from flask import Flask, request, jsonify
 
 app = Flask(__name__)
 
-TOKEN = os.environ.get("1780247443:jyV4Rc4U8trzkFrFWEkBxhhndzx2U3JGR5g", "")
+TOKEN = os.environ.get("1780247443:FbChjJFARkotnBvXx_zncioQGcOoJMXim5c", "")
 SECRET = os.environ.get("WEBHOOK_SECRET", "")
 
 BASE_URL = f"https://api.telegram.org/bot{TOKEN}"
