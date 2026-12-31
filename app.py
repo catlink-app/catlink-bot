@@ -1,4 +1,3 @@
-
 import os
 import logging
 import requests
@@ -27,6 +26,22 @@ BANNER = """✦︎ ɴᴀᴍᴇ ː ‌
                 𝖢𝖺𝗍𝗅︎𝗂𝗇︎𝗄︎ ϟ @Linkdonicat"""
 
 BANNER_GUIDE = "پس از کامل کردن بنر ، بنر را به پیوی پشتیانی برای ثبت بفرستید"
+
+# قوانین ربات
+RULES = """⚡ قوانین و نکات ‌⚡
+
+1_دوستان هر لینکی که داخل چنل #لینکدونی_کت ثبت میشه همیشگیه و هیچ وقت پاک نمیشه🪎
+
+2_بازدهی گپتون و موندگاری ممبر بستگی به برخورد و خوشامد گویی ادمینا داره🫟
+
+3_دوستان دقت کنید هر شخصی بجز آیدی ذکر شده در چنل بهتون پیام داد کلاهبرداره🧨
+
+4_بنر بدون عکس ثبت نمیشه تمامی بنر ها عکسدار باید باشن (دارای عکس همراه بنر)🖼
+
+5_ثبت چنل.کانال نداریم دقت داشته باشید راجب این موضوع سوال نپرسید🏝
+
+‼️مهم‼️
+اکیدا از ارسال تعداد زیادی پیام خودداری کنید در غیر این صورت پیویتون باز نمیشه لطفا قوانین جدی بگیرید🍷"""
 
 
 def api(method, data=None):
@@ -76,20 +91,26 @@ def show_menu(chat_id):
     keyboard = [
         [
             {
-                "text": "لینکدونی",
+                "text": "🦥 لینکدونی",
                 "url": CHANNEL_LINK
             }
         ],
         [
             {
-                "text": "دریافت بنر",
+                "text": "📤 دریافت بنر",
                 "callback_data": "get_banner"
             }
         ],
         [
             {
-                "text": "ارسال بنر به پشتیبانی",
+                "text": "🧑‍💼 ارسال بنر به پشتیبانی",
                 "url": SUPPORT_LINK
+            }
+        ],
+        [
+            {
+                "text": "📜 قوانین",
+                "callback_data": "show_rules"
             }
         ]
     ]
@@ -102,8 +123,7 @@ def show_menu(chat_id):
 
 
 def handle_message(message):
-    chat = message.get("chat", {})
-    chat_id = chat.get("id")
+    chat_id = message.get("chat", {}).get("id")
 
     if not chat_id:
         return
@@ -130,6 +150,10 @@ def handle_callback(callback):
         answer_callback(callback_id)
         send_message(chat_id, BANNER)
         send_message(chat_id, BANNER_GUIDE)
+
+    elif data == "show_rules":
+        answer_callback(callback_id)
+        send_message(chat_id, RULES)
 
     else:
         answer_callback(callback_id)
