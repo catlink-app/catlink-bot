@@ -1,3 +1,4 @@
+
 import os
 import logging
 import requests
@@ -12,7 +13,7 @@ TOKEN = os.getenv("CATLINK_API_TOKEN", "").strip()
 WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET", "").strip()
 
 API_BASE = f"https://cr0.ir/bot{TOKEN}/"
-CHANNEL_ID = "@Linkdonicat"
+
 CHANNEL_LINK = "https://cr0.ir/Linkdonicat"
 SUPPORT_LINK = "https://cr0.ir/Cover"
 
@@ -35,11 +36,12 @@ def api(method, data=None):
     response = requests.post(
         API_BASE + method,
         json=data or {},
-        timeout=20
+        timeout=15
     )
     response.raise_for_status()
 
     result = response.json()
+
     if not result.get("ok"):
         raise RuntimeError(str(result))
 
@@ -53,7 +55,9 @@ def send_message(chat_id, text, keyboard=None):
     }
 
     if keyboard:
-        data["reply_markup"] = {"inline_keyboard": keyboard}
+        data["reply_markup"] = {
+            "inline_keyboard": keyboard
+        }
 
     return api("sendMessage", data)
 
@@ -66,50 +70,6 @@ def answer_callback(callback_id, text=""):
         })
     except Exception:
         logging.exception("Callback answer failed")
-
-
-def is_member(user_id):
-    try:
-        member = api("getChatMember", {
-            "chat_id": CHANNEL_ID,
-            "user_id": user_id
-        })
-
-        status = member.get("status", "")
-        if status in ("creator", "administrator", "member"):
-            return True
-
-        if status == "restricted" and member.get("is_member"):
-            return True
-
-        return False
-
-    except Exception:
-        logging.exception("Membership check failed")
-        return False
-
-
-def show_join(chat_id):
-    keyboard = [
-        [
-            {
-                "text": "ورود به کانال",
-                "url": CHANNEL_LINK
-            }
-        ],
-        [
-            {
-                "text": "تأیید عضویت",
-                "callback_data": "check_join"
-            }
-        ]
-    ]
-
-    send_message(
-        chat_id,
-        "برای استفاده از ربات، ابتدا عضو کانال لینکدونی شو. 🌱\n\nبعد از عضویت، دکمه «تأیید عضویت» را بزن.",
-        keyboard
-    )
 
 
 def show_menu(chat_id):
@@ -144,26 +104,13 @@ def show_menu(chat_id):
 def handle_message(message):
     chat = message.get("chat", {})
     chat_id = chat.get("id")
-    user_id = message.get("from", {}).get("id")
+
+    if not chat_id:
+        return
+
     text = (message.get("text") or "").strip()
 
-    if not chat_id or not user_id:
-        return
-
-    # شروع ربات
-    if text.startswith("/start"):
-        if is_member(user_id):
-            show_menu(chat_id)
-        else:
-            show_join(chat_id)
-        return
-
-    # هیچ قابلیتی قبل از عضویت فعال نیست
-    if not is_member(user_id):
-        show_join(chat_id)
-        return
-
-    if text == "/menu":
+    if text.startswith("/start") or text == "/menu":
         show_menu(chat_id)
     else:
         show_menu(chat_id)
@@ -172,26 +119,11 @@ def handle_message(message):
 def handle_callback(callback):
     callback_id = callback.get("id")
     data = callback.get("data", "")
-    user_id = callback.get("from", {}).get("id")
+
     message = callback.get("message") or {}
     chat_id = message.get("chat", {}).get("id")
 
-    if not callback_id or not user_id or not chat_id:
-        return
-
-    if data == "check_join":
-        if is_member(user_id):
-            answer_callback(callback_id, "عضویت تأیید شد ✅")
-            show_menu(chat_id)
-        else:
-            answer_callback(callback_id, "هنوز عضو کانال نیستی!")
-            show_join(chat_id)
-        return
-
-    # کنترل عضویت برای تمام دکمه‌های داخلی
-    if not is_member(user_id):
-        answer_callback(callback_id, "ابتدا عضو کانال شو.")
-        show_join(chat_id)
+    if not callback_id or not chat_id:
         return
 
     if data == "get_banner":
@@ -211,13 +143,17 @@ def home():
 
 @app.route("/webhook", methods=["POST"])
 def webhook():
-    # بررسی رمز وب‌هوک، در صورت تنظیم بودن
+
     if WEBHOOK_SECRET:
         received_secret = request.headers.get(
             "X-Telegram-Bot-Api-Secret-Token", ""
         )
+
         if received_secret != WEBHOOK_SECRET:
-            return jsonify({"ok": False, "error": "Unauthorized"}), 403
+            return jsonify({
+                "ok": False,
+                "error": "Unauthorized"
+            }), 403
 
     update = request.get_json(silent=True) or {}
 
@@ -231,7 +167,6 @@ def webhook():
     except Exception:
         logging.exception("Update processing failed")
 
-    # پاسخ موفق به وب‌هوک برای جلوگیری از تحویل تکراری
     return jsonify({"ok": True}), 200
 
 
